@@ -64,16 +64,23 @@ struct Settings {
     /// mode — always, if the crops gave nothing.
     enum class NetFallback { Always, Unread };
     NetFallback netFallback = NetFallback::Unread;
-    /// Threads per frame: 0 — all threads available to the process (default),
-    /// N — at most N, 1 — one thread (for an embedder with its own frame pool).
+    /// How many threads one frame may use, including the caller: 0 — all
+    /// threads available to the process (default), N — at most N, 1 — only
+    /// the caller (for an embedder with its own frame pool).
     ///
     /// Available means the smallest of the machine's core count, the process's
-    /// CPU affinity mask and the container's CPU quota: in a container with a
-    /// quota the library does not start threads for every host core. The
-    /// threads are used by the engines reading the frame (dmr, qrr, ssccr), by
-    /// the network and by the reading of its crops in multi-code mode. What is
-    /// read does not depend on the number of threads, except for frames that
-    /// hit the time limit (a crop has its own limit, 250 ms).
+    /// CPU affinity mask and the container's CPU quota. The threads are used
+    /// by the engines reading the frame (dmr, qrr, ssccr), by the network and
+    /// by the reading of its crops in multi-code mode.
+    ///
+    /// This is a limit on participation, not the number of threads in the
+    /// process: the library's thread pools are per process, are started with
+    /// the first scanner or frame and are never destroyed. So even with
+    /// threads = 1 the process has pool threads: they take no work of the
+    /// frame and sleep (no CPU time), but their stacks take memory.
+    ///
+    /// What is read does not depend on the number of threads, except for
+    /// frames that hit the time limit (a crop has its own limit, 250 ms).
     int threads = 0;
     /// Full core frequency for the calling thread during scan()/scanFile()
     /// (Linux, uclamp util_min = 1024; the previous value is restored on
