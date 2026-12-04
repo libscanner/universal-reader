@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.20 — 2026-12-04
+
+- **The scout network tells QR from DataMatrix.** The built-in network now also classifies each detected 2D area as QR or DataMatrix, and the crop is given first to the engine of that kind (the other one still gets the rest of the time). Under a short budget less time goes to the wrong engine. Together with the changes below: public QR photos (Wikimedia Commons, 801 frames) at 60 ms on 12 threads — 546 → 608 codes, BoofCV photos at 100 ms — 537 → 625.
+- **Dense frames.** When the network finds more areas than there are crops, 2D codes are searched over the whole frame. A frame that is dense only in 2D codes (few confident barcode detections) is also re-scouted at twice the area, and DataMatrix and QR passes over the whole frame run side by side when the frame budget is 300 ms or more. Synthetic frames with up to 50 codes of four kinds at 60 ms on 12 threads: 2464 → 3823 codes; DataMatrix sheets from a camera: 238 → 2247.
+- **A second QR on the frame.** After a crop reads a QR, the frame is scouted again with the read codes masked out, and a QR the network missed the first time is read too.
+- **dmr 1.2.8 inside: large DataMatrix symbols.** The frame and the crops are first read downscaled to a side of about 200 px (dmr `Settings::scaleFirstSide`): a symbol with a module of 15–80 px in a phone shot is read in 25–60 ms instead of not at all under a short budget. Phone shots with large DataMatrix codes, 12 threads: 60 / 100 / 500 ms — 6 / 26 / 58 → 34 / 78 / 122 codes. Labels rendered from PDF at 200–300 dpi are no longer cut at rendering seams.
+- **QR engine: curved symbols.** For QR versions 7 and up on a curved surface (a bottle, a can), the alignment patterns are located one by one and a thin-plate correction is fitted on top of the homography: UB curved-surface photos at 500 ms — 41 → 74 codes, median frame 500 → 95 ms. A scan cancelled from outside now stops sooner.
+- **Barcodes:** the budget is checked inside long steps of the barcode engine (half-size retry, colour conversion), so a short budget is kept on large frames.
+- Against 1.2.19 on 10 sets (public QR photos: Wikimedia Commons, BoofCV, zxing-cpp, UB surfaces; phone DataMatrix shots; synthetic many-code and stress frames; camera sheets; DataMatrix validation set), all codes: on 12 threads at 60 / 100 / 500 ms — 10 439 / 11 259 / 13 157 correct codes vs 6 931 / 8 635 / 12 803; on 4 threads — 8 860 / 10 408 / 12 630 vs 6 223 / 6 871 / 12 181. No new false reads.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.19 — 2026-11-29
 
 - **dmr 1.2.7 inside: more DataMatrix under a short budget on many-code frames.** Crops of the scout network are read in a short round for all codes too, QR detections are no longer tried as DataMatrix crops, and the budget is checked inside long steps. Synthetic frames with 40–50 codes of four kinds (110 frames, 4950 codes), all codes: 4 threads at 100 ms — 52.5 → 74.0 % of the codes, 12 threads at 60 ms — 78.0 → 92.6 %; at 500 ms the median frame 129 → 114 ms (4 threads) and 65 → 59 ms (12 threads). Camera sheets of 20 DataMatrix, 500 ms, 4 threads: median 204 → 183 ms with the same codes.
