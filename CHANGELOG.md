@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.21 — 2026-12-04
+
+- **Fix: frames without the network are fast again.** In 1.2.20 the DataMatrix engine first tried every full frame downscaled to a side of about 200 px (for large symbols in phone shots), also when the scout network was off — for example with `--sym dm --codes 1`, where the automatic rule turns the network off (a typical production line). On a line with small symbols that attempt never reads anything and cost up to 60 ms per frame. Now the downscaled attempt is used only when the network is on (for its crops and the frame), and without the network the frame is read as in 1.2.19: our camera line set (703 frames, one DataMatrix, network off) — median 70.9 → 7.6 ms per frame, the same codes as 1.2.19; with the network on the output is unchanged.
+- **CLI `--serve`:** a request line with `sym=` that selects a specific type with `--codes 1` turned the network off even with `--net on`. Now this happens only with `--net auto`; an explicit `--net on` or `--net FILE` keeps the network for every request.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.20 — 2026-12-04
 
 - **The scout network tells QR from DataMatrix.** The built-in network now also classifies each detected 2D area as QR or DataMatrix, and the crop is given first to the engine of that kind (the other one still gets the rest of the time). Under a short budget less time goes to the wrong engine. Together with the changes below: public QR photos (Wikimedia Commons, 801 frames) at 60 ms on 12 threads — 546 → 608 codes, BoofCV photos at 100 ms — 537 → 625.
