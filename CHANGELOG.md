@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.22 — 2026-12-05
+
+- **Empty frames skip the engines.** The scout network now also tells when a frame has no code at all: little code-like mass in its map, or no detail anywhere in the frame (a flat surface, a lens cap, a dark shot). Such a frame returns "not found" right after the network, without running the QR, DataMatrix and barcode engines. The check costs about 0.3 ms on top of the network and is on by default (`Settings::emptyFrameCut`, CLI `--empty-cut on|off`); it works only when the network runs, so `--net off` behaves as before.
+- Empty frames from a production line, all codes, 500 ms budget, 12 threads: mean 362 → 70 ms per frame (×5.2); empty phone photos: 426 → 183 ms (×2.3); other photos without codes: ×1.3–1.5. One code at 100 ms: ×3.4 and ×1.9. On 17 sets with codes (public QR photos, phone DataMatrix shots, synthetic many-code frames, camera sheets, barcodes) no frame lost a code because of the check; in cross-validation on 2882 frames with codes the thresholds lose 2 frames.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.21 — 2026-12-04
 
 - **Fix: frames without the network are fast again.** In 1.2.20 the DataMatrix engine first tried every full frame downscaled to a side of about 200 px (for large symbols in phone shots), also when the scout network was off — for example with `--sym dm --codes 1`, where the automatic rule turns the network off (a typical production line). On a line with small symbols that attempt never reads anything and cost up to 60 ms per frame. Now the downscaled attempt is used only when the network is on (for its crops and the frame), and without the network the frame is read as in 1.2.19: our camera line set (703 frames, one DataMatrix, network off) — median 70.9 → 7.6 ms per frame, the same codes as 1.2.19; with the network on the output is unchanged.
