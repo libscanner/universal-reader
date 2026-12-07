@@ -40,7 +40,7 @@ struct Settings {
     /// Scout network. With it, it first finds the codes (class and region,
     /// 15–25 ms), the engines read the crops, and the full search follows
     /// netFallback; without it, the engines go in their own order over the
-    /// whole frame. The model is built into the library (seg16a); netModel —
+    /// whole frame. The model is built into the library (seg16n); netModel —
     /// your own model from a file. Auto (default, unir 1.2.9) — by the task,
     /// see netEnabled(): no symbologies chosen (all are searched) — the
     /// network for any number of codes; chosen — only for several codes
@@ -56,11 +56,18 @@ struct Settings {
     std::string netModel;
     /// Network confidence below which a detection is ignored.
     float netConf = 0.35f;
+    /// Extra margin of a barcode crop beyond the usual one, as a share of the
+    /// network box side: the boxes of the network follow the bars, and without
+    /// the margin the quiet zone and the outer bars may be cut. 0 — the margin
+    /// of unir 1.2.22 and earlier.
+    float netLinearPad = 0.10f;
     /// Full search after the crops. Always — always (the crops only speed up
     /// the first read); Unread — only for classes the network found but did not
     /// read, and for a frame where it found nothing: symbologies the network
     /// does not see are not searched at all. QR and DataMatrix over the whole
-    /// frame — only if the crops read no two-dimensional code. In single-code
+    /// frame — only if the crops read no two-dimensional code; if a barcode was
+    /// read, only for a confident (≥ 0.9) and large (shorter side ≥ 64 px)
+    /// two-dimensional detection. In single-code
     /// mode — always, if the crops gave nothing.
     enum class NetFallback { Always, Unread };
     NetFallback netFallback = NetFallback::Unread;
