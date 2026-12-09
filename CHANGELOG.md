@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.24 — 2026-12-09
+
+- **dmr 1.2.10 inside: more DataMatrix read from crops.** Crops around network detections now try an inverted copy right away when the crop border is dark, a copy with flattened lighting when the border is uneven, and the whole crop as one more candidate; an unread small frame (up to 600 px) is tried once more upscaled ×2. Against 1.2.23, network on, all codes, 500 ms: phone DataMatrix photos from our demo 133 → 142 of 300 frames (142 → 151 codes) in the same time; synthetic many-code sheets 2278 → 2279 codes; pharmacy line (one code, 100 ms) 325 → 326 of 327; camera conveyor 8923 → 8924 of 8959. No code read by 1.2.23 was lost on these sets.
+- **Fewer false DataMatrix reads on heavily damaged symbols.** A Reed–Solomon result that uses erasures is rejected when a random word would fit too often. False DataMatrix reads on our stress set: 3 → 0. Synthetic frames: 944 → 945 of 1938 (5 small heavily damaged symbols are no longer read, 6 tilted ones are).
+- The C ABI stays at version 1.3.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.23 — 2026-12-07
 
 - **New built-in scout network.** The trunk was fine-tuned on boxes fitted to the corners of codes actually read by the engines, and the QR/DataMatrix head was retrained with more weight on QR (8-bit integer model, as before). Against 1.2.22 with the network on, all codes, one thread, decode time only (5 rounds, medians): public QR photos (Wikimedia Commons, 128 frames) at 60 / 100 / 500 ms — 91 / 99 / 106 → 98 / 105 / 116 codes; barcode photos (DEAL, every 4th frame) — 545 / 609 / 693 → 563 / 635 / 725; synthetic many-code frames at 60 / 100 ms — 997 / 1412 → 1037 / 1500 (2084 / 2083 at 500 ms); phone DataMatrix shots — 46 / 55 / 63 → 45 / 54 / 63. No new false reads.
