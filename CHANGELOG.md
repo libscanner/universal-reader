@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.25 — 2026-12-19
+
+- **More codes read on the open Dynamsoft benchmark** ([Dynamsoft/datasets-from-dynamsoft](https://github.com/Dynamsoft/datasets-from-dynamsoft), synthetic-benchmark, CC BY 4.0) — the 2556 frames that hold only our symbologies, network on, all codes, no time limit, their scoring: 2427 → 2504 frames read in full (95.0 → 98.0 %), 3449 → 3530 of 3585 codes; no extra results, no answer on the 200 empty frames. Code 128 96.4 → 99.8 %, GS1-128 95.3 → 99.3 %, DataMatrix 98.7 → 100 %, QR 99.3 → 99.6 %; perspective frames 84.1 → 97.6 %.
+- **What changed:** dmr 1.2.11 inside (skewed and stained DataMatrix, see its changelog); a code read by one engine is passed to the others, so its area is not searched again; short Code 128 and UPC-E read from a crop are confirmed by a second line or by re-synthesis; QR is tried before DataMatrix when the class head says the unread detection is a QR; crops cut short by the frame deadline get the rest of the time only when they look like a code; a QR with perspective gets its third finder from the edges of the other two.
+- **Against 1.2.24 on our sets** (network on, same machine): synthetic many-DataMatrix sheets at 60 ms 2157 → 2228 codes, 5 % faster; mixed-code frames in one thread 1728 → 1809 codes, 11 % faster; DataMatrix phone photos from our demo at 500 ms 152 → 169 of 300; public QR photos at 500 ms 767 → 771 codes; camera conveyor (one code, 60–100 ms) 485 → 489 and 490 → 492 frames, pharmacy line 500 → 502, time within ±0.4 %; empty conveyor frames at 500 ms within 2 %. With a frame budget of 3 s or more an empty frame now takes longer (a full-frame DataMatrix search of up to 2 s).
+- The C ABI stays at version 1.3.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.24 — 2026-12-09
 
 - **dmr 1.2.10 inside: more DataMatrix read from crops.** Crops around network detections now try an inverted copy right away when the crop border is dark, a copy with flattened lighting when the border is uneven, and the whole crop as one more candidate; an unread small frame (up to 600 px) is tried once more upscaled ×2. Against 1.2.23, network on, all codes, 500 ms: phone DataMatrix photos from our demo 133 → 142 of 300 frames (142 → 151 codes) in the same time; synthetic many-code sheets 2278 → 2279 codes; pharmacy line (one code, 100 ms) 325 → 326 of 327; camera conveyor 8923 → 8924 of 8959. No code read by 1.2.23 was lost on these sets.
