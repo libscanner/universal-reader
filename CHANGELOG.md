@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.26 — 2026-12-23
+
+- **Faster when looking for all codes.** On the open Dynamsoft benchmark (2556 frames with our symbologies, network on, no time limit, both versions on one machine) the mean frame time drops from 226 to 66 ms in one thread and from 120 to 49 ms in two, with the same 3526 and 3525 of 3585 codes read and no extra results. Doubtful detections next to an already read code now get a short attempt instead of the full time, and barcode fits run only where the image has bars.
+- **Looking for one code now reads what looking for all codes reads:** on the same benchmark 2489 → 2512 of 2556 frames give a code.
+- **New setting `stopAfterRound`** (`stop_after_round` in C and Python, off by default): finish the frame after the search round that has read at least one code. Faster on multi-code frames, but hard codes on them may stay unread.
+- **Against 1.2.25 on our sets at 500 ms** (network on, same machine, one thread): phone photos of a box with many barcodes 1669 → 1731 codes, 14 % faster; public QR photos 748 → 750, 7 % faster; DataMatrix phone photos 163 codes in both, 4 % faster; many-DataMatrix sheets 2273 codes in both; camera conveyor 502 of 503 frames in both, same time. Crowded synthetic canvases with dozens of mixed codes read the same number in one thread and slightly more in two and four; single codes on a few of them changed in either direction.
+- The C ABI is now 1.4: the new field took the place of padding, so the size of `unir_settings_t` is unchanged and programs built with an older header keep working.
+- The public `Settings.h` in this repository now also declares `emptyFrameCut`, which the library has had since 1.2.22; the headers in the packages were always complete.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.25 — 2026-12-19
 
 - **More codes read on the open Dynamsoft benchmark** ([Dynamsoft/datasets-from-dynamsoft](https://github.com/Dynamsoft/datasets-from-dynamsoft), synthetic-benchmark, CC BY 4.0) — the 2556 frames that hold only our symbologies, network on, all codes, no time limit, their scoring: 2427 → 2504 frames read in full (95.0 → 98.0 %), 3449 → 3530 of 3585 codes; no extra results, no answer on the 200 empty frames. Code 128 96.4 → 99.8 %, GS1-128 95.3 → 99.3 %, DataMatrix 98.7 → 100 %, QR 99.3 → 99.6 %; perspective frames 84.1 → 97.6 %.

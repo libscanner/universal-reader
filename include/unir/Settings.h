@@ -23,6 +23,13 @@ struct Settings {
     /// 1 — stop at the first code read (any symbology), N — up to N, 0 — all.
     int maxCodes = 1;
 
+    /// Finish the frame after the search round that has read at least one code
+    /// (with several codes requested; changes nothing when maxCodes = 1). The
+    /// round is completed, so this is not "one code": usually all codes of the
+    /// frame are read, but not the hard ones — they need the next rounds.
+    /// false — all rounds. Since unir 1.2.26.
+    bool stopAfterRound = false;
+
     /// Time limit per frame, ms — ONE for all symbologies: the engines share
     /// it in turn. 0 — no limit (timeoutMs applies).
     double budgetMs = 0.0;
@@ -71,6 +78,11 @@ struct Settings {
     /// mode — always, if the crops gave nothing.
     enum class NetFallback { Always, Unread };
     NetFallback netFallback = NetFallback::Unread;
+    /// Empty frame — no engines (when the network ran): nothing on the network
+    /// map looks like a code, or the frame is flat (black, covered lens, even
+    /// background) — NotFound at once. Trades a rare hard frame for time.
+    /// false — the engines run on every frame. Since unir 1.2.22.
+    bool emptyFrameCut = true;
     /// How many threads one frame may use, including the caller: 0 — all
     /// threads available to the process (default), N — at most N, 1 — only
     /// the caller (for an embedder with its own frame pool).

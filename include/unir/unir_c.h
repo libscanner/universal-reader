@@ -69,13 +69,13 @@ extern "C" {
  * fields go only at the end of existing structures.
  */
 #define UNIR_C_ABI_VERSION_MAJOR 1
-#define UNIR_C_ABI_VERSION_MINOR 3
+#define UNIR_C_ABI_VERSION_MINOR 4
 
 /* All three follow the snprintf contract: copy what fits into buf (always
  * NUL-terminated when buf_size > 0) and return the required length without
  * the NUL. */
 UNIR_C_API size_t unir_c_abi_version(char* buf, size_t buf_size);   /* "1.2" */
-/* Version of the BUILT library — as unir::version() in the C++ API: "1.2.25". */
+/* Version of the BUILT library — as unir::version() in the C++ API: "1.2.26". */
 UNIR_C_API size_t unir_version(char* buf, size_t buf_size);
 /* Versions of the engines inside the build: "dmr 1.1.2, ssccr 0.1.0, qrr 0.1.0". */
 UNIR_C_API size_t unir_engine_versions(char* buf, size_t buf_size);
@@ -261,6 +261,15 @@ struct unir_settings {
                                  * util_min = 1024, the previous value is
                                  * restored): 0 — default, yes; 1 — yes;
                                  * -1 — leave the caller's thread alone */
+
+    /* ── ABI 1.4 (unir 1.2.26) ── */
+    int      stop_after_round;  /* 1 — finish the frame after the search round
+                                 * that has read at least one code (when
+                                 * max_codes ≠ 1): faster, but hard codes on a
+                                 * multi-code frame may stay unread; any other
+                                 * value — no, the default. The field took the
+                                 * place of ABI 1.3 padding, sizeof is the
+                                 * same */
 };
 
 /* Settings tag of ABI 1.x: bytes 'U' 'N' 'R' '1' (little-endian). */
