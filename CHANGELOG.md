@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.27 — 2026-12-26
+
+- **DataMatrix codes packed edge to edge and tilted are now read as a pack.** On 80 synthetic sheets (814 touching codes at different angles, all symbologies, network on, four threads) 1.2.26 read 265 codes at a 100 ms budget and 274 at 500 ms; 1.2.27 reads about 620 and 730, and 810 with no budget. A sheet takes longer (30 → 60 ms at the 100 ms budget), because 1.2.26 stopped after the first code.
+- **Small blurred EAN-8.** Digits are now compared with a synthesized barcode when the bars run into each other. On the open Dynamsoft benchmark (network on, no time limit) 98.4 % of EAN-8 codes are read; all our symbologies together — 2513 of 2556 frames and 98.7 % of 3585 codes, with no extra results.
+- **New built-in scout network**, trained on more real photos, with a new QR/DataMatrix head and recalibrated empty-frame thresholds. On six open EAN photo sets (6239 frames) the read count is about the same (5046 → 5040 frames, some frames gained, some lost), and the median time on the DEAL set drops from 190 to 63 ms.
+- **Fewer wrong barcodes** on crowded, damaged sheets: an uncertain read is checked against a synthesized barcode, and ink spread is taken into account.
+- **Less time on fabric and background.** When a 2D detection takes long to read, the library asks a small network whether it is a code at all; a wide box around a single DataMatrix is no longer searched to the end.
+- **More QR codes:** overexposed screens, codes on a dark background without a light margin, and a large code shot at close range get an extra pass.
+- **Frames with many codes** (network on, no budget): phone photos of a label with a GS1-128 and several EANs 1.79 s → 0.14 s per frame (median, one thread), the same number of codes. Sheets of 20 barcodes: mean 1.40 → 0.93 s in one thread, but 0.30 → 0.33 s in four, because places that were detected but not read get one more look. Mixed synthetic frames with 1–50 codes: same codes, same time.
+- **Against 1.2.26 on 9276 photos** (network on, one machine, no time limit): 7838 → 7832 frames read, about 50 frames changed in each direction, none lost on the conveyor and camera sets; the mean time is 432 → 402 ms.
+- The C ABI stays at version 1.4.
+- Checked with the shipped Linux CLI against the expected outputs of the release test set: all match. The ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.26 — 2026-12-23
 
 - **Faster when looking for all codes.** On the open Dynamsoft benchmark (2556 frames with our symbologies, network on, no time limit, both versions on one machine) the mean frame time drops from 226 to 66 ms in one thread and from 120 to 49 ms in two, with the same 3526 and 3525 of 3585 codes read and no extra results. Doubtful detections next to an already read code now get a short attempt instead of the full time, and barcode fits run only where the image has bars.
